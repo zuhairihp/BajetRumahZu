@@ -506,7 +506,40 @@
         let baseUpdatedAt;             // versi Sheet yang sedang kita sunting
         const clientId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         const uploadingSlots = new Set();
-        const failedImages = new Set();
+        const failedImages = new Map();  // slot -> sebab gagal
+        const planCache = new Map();     // pautan Drive -> gambar yang sudah dimuatkan
+        const loadingPlans = new Set();
+
+        const isPlanLoaded = slot => String(plans[slot] || '').startsWith('data:');
+
+        // Ambil gambar melalui Apps Script, jadi fail Drive tidak perlu dikongsi secara awam.
+        async function loadPlanImage(slot) {
+            const ref = plans[slot];
+            if (!ref || isPlanLoaded(slot) || loadingPlans.has(ref)) return;
+            loadingPlans.add(ref);
+            try {
+                if (!planCache.has(ref)) {
+                    const url = getScriptUrl();
+                    const sep = url.includes('?') ? '&' : '?';
+                    const data = await fetchJson(`${url}${sep}action=plan&slot=${slot}&t=${Date.now()}`, { method: 'GET' }, 90000);
+                    if (!data || !data.ok) throw new Error(data?.error || 'Respons Apps Script tidak sah');
+                    if (!String(data.dataUrl || '').startsWith('data:image/')) throw new Error('Code.gs belum dikemas kini kepada versi terbaharu');
+                    planCache.set(ref, data.dataUrl);
+                }
+                if (plans[slot] === ref) plans[slot] = planCache.get(ref);
+            } catch (err) {
+                console.error('Ralat muat pelan:', err);
+                if (plans[slot] === ref) failedImages.set(slot, err.message);
+            } finally {
+                loadingPlans.delete(ref);
+                if (slot === activePlanSlot) renderPlanGallery();
+            }
+        }
+
+        function retryPlanImage() {
+            failedImages.delete(activePlanSlot);
+            renderPlanGallery();
+        }
 
         const hasUnsaved = () => editVersion !== savedVersion;
 
@@ -929,10 +962,20 @@
                 zoomBtn.classList.add('hidden');
                 clearBtn.classList.add('hidden');
             } else if (imgSrc && failedImages.has(activePlanSlot)) {
-                dropZone.innerHTML = `<div class="text-center text-sm text-slate-500 py-10"><strong class="block text-charcoal mb-1">Gambar tidak dapat dipaparkan</strong>Fail mungkin telah dipadam atau tidak dikongsi di Google Drive. Muat naik semula gambar ini.</div>`;
-                captionEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-600"></i><span>Pautan gambar <strong class="text-charcoal">${SLOT_LABELS[activePlanSlot]}</strong> tidak berfungsi</span>`;
+                dropZone.innerHTML = `<div class="text-center text-sm text-slate-500 py-10"><strong class="block text-charcoal mb-1">Gambar tidak dapat dipaparkan</strong>${escapeHtml(failedImages.get(activePlanSlot))}.<br><button type="button" onclick="retryPlanImage()" class="mt-4 px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold transition">Cuba Semula</button></div>`;
+                captionEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-600"></i><span>Gambar <strong class="text-charcoal">${SLOT_LABELS[activePlanSlot]}</strong> gagal dimuatkan</span>`;
                 zoomBtn.classList.add('hidden');
                 clearBtn.classList.remove('hidden');
+            } else if (imgSrc && !isPlanLoaded(activePlanSlot)) {
+                dropZone.innerHTML = `
+                    <div class="flex flex-col items-center justify-center gap-2 text-slate-500 py-10">
+                        <i data-lucide="refresh-cw" class="w-7 h-7 animate-spin text-terracotta"></i>
+                        <span class="text-sm font-semibold">Memuatkan gambar pelan...</span>
+                    </div>`;
+                captionEl.innerHTML = `<span>Memuatkan <strong class="text-charcoal">${SLOT_LABELS[activePlanSlot]}</strong> dari Google Drive...</span>`;
+                zoomBtn.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                loadPlanImage(activePlanSlot);
             } else if (imgSrc) {
                 const slot = activePlanSlot;
                 const img = document.createElement('img');
@@ -941,7 +984,7 @@
                 img.onclick = openLightbox;
                 img.onerror = () => {
                     if (plans[slot] !== imgSrc) return;
-                    failedImages.add(slot);
+                    failedImages.set(slot, 'Fail gambar rosak atau tidak disokong');
                     if (slot === activePlanSlot) renderPlanGallery();
                 };
                 img.src = imgSrc;
@@ -1034,7 +1077,7 @@
 
         function openLightbox() {
             const src = plans[activePlanSlot];
-            if (!src) return;
+            if (!src || !isPlanLoaded(activePlanSlot)) return;
             document.getElementById('lightbox-title').textContent = SLOT_LABELS[activePlanSlot];
             document.getElementById('lightbox-img').src = src;
             const lb = document.getElementById('plan-lightbox');
