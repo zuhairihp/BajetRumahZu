@@ -19,4 +19,4 @@ Aplikasi web yang boleh dipasang pada Android. Data disimpan dalam Google Sheets
 - URL Apps Script berada dalam `index.html`. Sesiapa yang memilikinya boleh membaca dan mengubah data bajet.
 - Jangan muat naik `Code.gs` ke sini.
 - Internet diperlukan untuk memuatkan dan menyimpan data.
-- Untuk mengemas kini aplikasi, muat naik fail baharu. Aplikasi mengambilnya apabila dibuka semula. `app.css` hanya mengandungi gaya yang digunakan sekarang, jadi kelas Tailwind baharu perlu dijana semula.
+- Untuk mengemas kini aplikasi, muat naik fail baharu. Aplikasi mengambilnya apabila dibuka semula. Rupa lama boleh dipulihkan melalui sejarah commit. `app.css` hanya mengandungi gaya yang digunakan sekarang, jadi kelas Tailwind baharu perlu dijana semula.

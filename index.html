@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulator Bajet & Pelan Renovasi Rumah (Sheets + Drive)</title>
-    <meta name="theme-color" content="#1E293B">
+    <meta name="theme-color" content="#7fb2f7">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <link rel="manifest" href="manifest.webmanifest">
@@ -28,9 +28,152 @@
             border-color: #D97706 !important;
             background-color: #FFFBEB !important;
         }
+        /* Kesan kaca: hanya pada skrin, dan hanya pada permukaan besar */
+        @media screen {
+            body { background: #eaf0f8; }
+            body::before {
+                content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+                background:
+                    radial-gradient(42% 46% at 6% 22%, rgba(56, 132, 255, .50), transparent 70%),
+                    radial-gradient(40% 44% at 96% 12%, rgba(245, 158, 11, .48), transparent 70%),
+                    radial-gradient(46% 48% at 88% 88%, rgba(236, 72, 153, .34), transparent 70%),
+                    radial-gradient(46% 46% at 14% 96%, rgba(20, 184, 166, .38), transparent 70%),
+                    #eaf0f8;
+            }
+            main > section:not(.kpis), .kpis > div {
+                background: rgba(255, 255, 255, .58) !important;
+                border: 1px solid rgba(255, 255, 255, .85) !important;
+                box-shadow: 0 8px 28px rgba(30, 41, 59, .10), inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+            }
+            .side, main > section:not(.kpis), .kpis > div {
+                -webkit-backdrop-filter: blur(16px) saturate(150%);
+                backdrop-filter: blur(16px) saturate(150%);
+            }
+            main .text-slate-400, main .text-slate-500 { color: #475569; }
+            main .text-emeraldSafe { color: #047857; }
+            main .text-terracotta { color: #9a4a06; }
+            #plan-drop-zone { background: rgba(255, 255, 255, .45); border-color: rgba(100, 116, 139, .45); }
+            /* Jadual kekal hampir legap supaya nombor mudah dibaca */
+            #budget-table-body tr[id] { background: rgba(255, 255, 255, .78); }
+            #budget-table-body tr:not([id]) { background: rgba(255, 247, 237, .72); }
+        }
+        /* Susun atur: menu sisi, pemandangan dan kad */
+        .side { position: fixed; z-index: 30; background: rgba(255,255,255,.66); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 10px 30px rgba(30,41,59,.14); }
+        .nav-btn { display: flex; align-items: center; gap: 12px; min-height: 46px; border-radius: 14px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #475569; transition: background .15s; }
+        .nav-btn:hover { background: rgba(255,255,255,.6); }
+        .nav-btn[aria-current] { background: #fff; color: #9a4a06; box-shadow: 0 2px 8px rgba(30,41,59,.10); }
+        button:focus-visible, input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+        .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 18px; }
+        .brand-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: #D97706; color: #fff; }
+        .brand strong { display: block; font: 700 16px 'Plus Jakarta Sans', sans-serif; } .brand small { color: #475569; font-size: 12px; }
+        .side-budget { margin-top: auto; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.7); text-align: center; font-size: 12.5px; font-weight: 600; color: #334155; }
+        .ring { --p: 0%; --c: #059669; width: 92px; height: 92px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, #fff 76%, transparent 78%), conic-gradient(var(--c) var(--p), #dbe2ea 0); font: 800 20px 'Plus Jakarta Sans', sans-serif; color: #1E293B; }
+        .ring.over { --c: #e11d48; }
+        .page { max-width: 1440px; }
+        .hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; height: 340px; background: linear-gradient(#a9cdf6, #dfeaf8 55%, #fdeccf); color: #1E293B; transition: height .25s; }
+        .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+        .sun { fill: #ffd98a; } .stars { opacity: 0; } .h1 { fill: #a9bfe0; } .h2 { fill: #9ccdb9; } .h3 { fill: #7dbb98; } .win { fill: #b9dcf5; }
+        body[data-time="petang"] .hero { background: linear-gradient(#f3b48c, #fbd9b8 55%, #fdeccf); } body[data-time="petang"] .sun { fill: #ff9d5c; } body[data-time="petang"] .h1 { fill: #c9a3b8; }
+        body[data-time="malam"] .hero { background: linear-gradient(#16213f, #33456f 70%, #5b6a94); color: #fff; } body[data-time="malam"] .sun { fill: #f5f1dc; } body[data-time="malam"] .stars { opacity: .9; } body[data-time="malam"] .h1 { fill: #34466f; } body[data-time="malam"] .h2 { fill: #2b5a5e; } body[data-time="malam"] .h3 { fill: #234b4b; } body[data-time="malam"] .win { fill: #ffd98a; } body[data-time="malam"] .cloud { opacity: .25; }
+        .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 26px 28px; }
+        .hero-date { font-size: 13px; font-weight: 600; } .hero h1 { font: 800 38px/1.1 'Plus Jakarta Sans', sans-serif; letter-spacing: -.02em; margin: 6px 0 8px; } #hero-sub { font-size: 15px; font-weight: 600; max-width: 36ch; }
+        .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        #sync-status-badge { background: rgba(255,255,255,.88) !important; border-color: #fff !important; color: #92400e !important; min-height: 32px; } #sync-status-badge[class*="emerald"] { color: #065f46 !important; } #sync-status-badge[class*="rose"] { color: #9f1239 !important; }
+        .round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.88); color: #1E293B; }
+        .cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #B45309; color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; } .cta:hover { background: #92400e; }
+        main { position: relative; display: grid; gap: 18px; margin: -74px 18px 0; }
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .kpis > div { background: rgba(255,255,255,.8) !important; } .kpis [id$="-total"] { font-size: clamp(18px, 1.9vw, 27px) !important; white-space: nowrap; }
+        .rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .room { --a: #e2e8f0; --b: #f8fafc; --k: #334155; display: flex; flex-direction: column; text-align: left; padding: 16px; border-radius: 20px; background: linear-gradient(145deg, var(--b), var(--a)); border: 1px solid rgba(255,255,255,.9); color: #1E293B; box-shadow: 0 4px 14px rgba(30,41,59,.08); transition: transform .15s; }
+        .room:hover { transform: translateY(-2px); } .room-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; } .room-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: rgba(255,255,255,.75); color: var(--k); } .room-pct { font-weight: 700; font-size: 13px; color: var(--k); }
+        .room strong { font: 700 15px 'Plus Jakarta Sans', sans-serif; } .room small { font-size: 12px; color: #334155; } .room-total { font: 800 21px 'Plus Jakarta Sans', sans-serif; margin: 10px 0; white-space: nowrap; }
+        .room-bar { height: 7px; border-radius: 9px; background: rgba(255,255,255,.75); overflow: hidden; } .room-bar span { display: block; height: 100%; border-radius: 9px; background: var(--k); }
+        .tone-coral { --b: #ffe3da; --a: #ffb8a3; --k: #9f3216; } .tone-amber { --b: #fff1cc; --a: #fcd77f; --k: #854d0e; } .tone-sky { --b: #dff0ff; --a: #a5d3fb; --k: #1e4f8f; } .tone-green { --b: #def7ea; --a: #a3e0c1; --k: #14613f; } .tone-violet { --b: #ece7ff; --a: #c6b8fb; --k: #5130a8; } .tone-pink { --b: #ffe4f0; --a: #f9b6d3; --k: #9d2459; }
+        .load-err { grid-column: 1 / -1; text-align: center; padding: 20px; } .load-err p { margin: 4px 0 14px; font-size: 14px; }
+        .sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; } .set-btn { display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.8); border: 1px solid #fff; } .set-btn.hidden { display: none; } .set-btn strong, .set-btn small { display: block; } .set-btn small { color: #475569; font-size: 13px; }
+        @media screen {
+            main > section[data-view] { display: none; }
+            body[data-show="ringkasan"] [data-view="ringkasan"], body[data-show="senarai"] [data-view="senarai"], body[data-show="pelan"] [data-view="pelan"], body[data-show="tetapan"] [data-view="tetapan"] { display: block; }
+            body[data-show="ringkasan"] .kpis { display: grid; }
+            body:not([data-show="ringkasan"]) .hero { height: 236px; }
+        }
+        @media screen and (min-width: 900px) {
+            .side { left: 16px; top: 16px; bottom: 16px; width: 216px; border-radius: 26px; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+            .page { margin-left: 248px; padding: 16px 16px 32px 0; }
+        }
+        @media screen and (max-width: 899px) {
+            .side { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 22px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(255,255,255,.9); }
+            .brand, .side-budget { display: none; } .nav-btn { flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 0 2px; font-size: 11.5px; }
+            .page { padding: 10px 10px 100px; } main { margin: -60px 8px 0; } #toast-container { bottom: 92px; }
+            .kpis { grid-template-columns: 1fr 1fr; } .kpis [id$="-total"] { font-size: 20px !important; }
+        }
+        @media screen and (max-width: 639px) {
+            .hero { height: 360px; } body:not([data-show="ringkasan"]) .hero { height: 280px; } .hero-top { flex-direction: column; padding: 18px; gap: 12px; } .hero h1 { font-size: 30px; margin: 3px 0 4px; } .hero-actions { justify-content: flex-start; }
+            .kpis { gap: 10px; } .kpis > div { padding: 14px; } .kpis > div:first-child, .kpis > div:last-child { grid-column: 1 / -1; }
+            .rooms { grid-template-columns: 1fr 1fr; gap: 10px; } .room { padding: 13px; } .room-total { font-size: 17px; }
+        }
+        .kpis .justify-between { gap: 8px; }
+        @media screen and (min-width: 640px) and (max-width: 1400px) {
+            /* Nama ruang sudah ada pada tajuk kumpulan */
+            table th, table td { padding-left: 10px !important; padding-right: 10px !important; }
+            table thead th:nth-child(3), table tr[id^="row-item-"] > td:nth-child(3) { width: 0; padding: 0 !important; font-size: 0; }
+            tr[id^="row-item-"] > td:nth-child(3) > span { display: none; }
+            [data-group-subtotal] { white-space: nowrap; }
+            #kpi-diff-orig { text-align: right; }
+        }
+        @media screen and (max-width: 639px) {
+            .scene { top: auto; bottom: 0; height: 215px; } .sun, .cloud { display: none; }
+            .hero-actions { flex-wrap: nowrap; } #sync-status-badge { white-space: nowrap; } .cta { padding: 0 14px; font-size: 13px; }
+            .hero .cta span { display: none; } .hero .cta { width: 44px; padding: 0; justify-content: center; }
+            body:not([data-show="ringkasan"]) .hero { height: 250px; } body:not([data-show="ringkasan"]) .scene { opacity: 0; }
+            body:not([data-show="ringkasan"]) main { margin-top: -56px; }
+        }
+        @media (prefers-reduced-motion: no-preference) { .cloud { animation: hanyut 80s ease-in-out infinite alternate; } @keyframes hanyut { to { transform: translateX(90px); } } }
+        @media print { .side, .scene { display: none !important; } .hero { height: auto; background: none !important; color: #1E293B !important; } main { margin: 0; } main > section { margin-bottom: 16px; } }
+        /* Kaca kuat: kabur 12px, putih lut sinar, sempadan terang */
+        @media screen {
+            body::before {
+                background:
+                    radial-gradient(30% 40% at 4% 30%, #4f9dff 0, rgba(79,157,255,.55) 45%, transparent 75%),
+                    radial-gradient(34% 44% at 98% 52%, #ff6fae 0, rgba(255,111,174,.55) 45%, transparent 76%),
+                    radial-gradient(32% 40% at 40% 104%, #9a7dff 0, rgba(154,125,255,.5) 48%, transparent 76%),
+                    radial-gradient(22% 30% at 66% 66%, rgba(255,214,102,.85), transparent 74%),
+                    radial-gradient(30% 36% at 44% 52%, rgba(94,200,255,.6), transparent 74%),
+                    #f3f5ff;
+            }
+            .side, main > section:not(.kpis), .kpis > div {
+                -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
+                background: linear-gradient(140deg, rgba(255,255,255,.46), rgba(255,255,255,.22)) !important;
+                border: 1.5px solid rgba(255,255,255,.92) !important;
+                box-shadow: 0 14px 36px rgba(49,46,129,.18), inset 0 1px 0 #fff, inset 0 0 22px rgba(255,255,255,.25) !important;
+            }
+            #kpi-active-items, #kpi-diff-orig { white-space: nowrap; }
+            .kpis > div:first-child > div:last-child { flex-wrap: wrap; gap: 4px; }
+            .kpis > div { background: linear-gradient(140deg, rgba(255,255,255,.62), rgba(255,255,255,.36)) !important; }
+            main .text-slate-400, main .text-slate-500, main .text-slate-600, .brand small, .nav-btn, .set-btn small, .room small { color: #1f2b40; }
+            .nav-btn:hover { background: rgba(255,255,255,.35); }
+            .nav-btn[aria-current] { background: rgba(255,255,255,.72); color: #3730a3; box-shadow: inset 0 0 0 1px #fff, 0 4px 12px rgba(49,46,129,.14); }
+            .cta, .brand-ico, main button.bg-terracotta { background: linear-gradient(100deg, #1d5fe0, #7c3aed 55%, #c81e7e) !important; }
+            .cta:hover, main button.bg-terracotta:hover { filter: brightness(1.1); }
+            .side-budget, .set-btn { background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.85); }
+            .room { border: 1.5px solid rgba(255,255,255,.9); background: linear-gradient(145deg, rgba(255,255,255,.62), color-mix(in srgb, var(--a) 62%, transparent)); box-shadow: 0 8px 20px rgba(49,46,129,.14), inset 0 1px 0 #fff; }
+            #budget-status-text, #kpi-active-items, #kpi-diff-orig { background: rgba(255,255,255,.72); border-radius: 9px; padding: 3px 8px; }
+            main .text-terracotta, main .text-terracottaDark { color: #7a3603; } main .text-emeraldSafe { color: #04593f; } main .text-rose-600 { color: #a80f36; }
+            #plan-drop-zone { background: rgba(255,255,255,.3); border-color: rgba(67,56,202,.4); }
+            .plan-slot-tab:not(.bg-charcoal), .room-pill:not(.bg-charcoal), section .bg-slate-100 { background: rgba(255,255,255,.5); }
+            .floor-tab.bg-white { background: #fff; }
+            thead tr { background: rgba(255,255,255,.5) !important; }
+            #budget-table-body tr[id] { background: rgba(255,255,255,.52); }
+            #budget-table-body tr:not([id]) { background: rgba(255,255,255,.34); }
+            #budget-table-body tr[id]:hover { background: rgba(255,255,255,.7); }
+            #budget-table-body input[type="number"], #search-input, #target-budget-input { background: rgba(255,255,255,.7); border-color: rgba(255,255,255,.95); }
+        }
+        @media screen and (max-width: 899px) { .side { background: rgba(255,255,255,.84) !important; } }
+        @media screen and (prefers-reduced-transparency: reduce) {
+            .side, main > section:not(.kpis), .kpis > div { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        }
         /* Telefon: setiap item jadi kad, tiada skrol ke sisi */
         @media screen and (max-width: 639px) {
-            header { position: static !important; }
             table, tbody { display: block; }
             thead { display: none; }
             tbody tr { display: flex; align-items: center; }
@@ -59,7 +202,6 @@
             .no-print { display: none !important; }
             body { background: white !important; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            header { position: static !important; }
             .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
             .break-inside-avoid { break-inside: avoid; }
         }
@@ -70,68 +212,43 @@
     <!-- Notifikasi Toast -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Header Utama -->
-    <header class="bg-charcoal text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="p-2.5 bg-terracotta rounded-xl shadow-inner shrink-0">
-                        <i data-lucide="home" class="w-6 h-6 text-white"></i>
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight">Simulator Bajet & Pelan Renovasi Rumah</h1>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                2 Tingkat • Sheets & Drive
-                            </span>
-                            <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                <i data-lucide="refresh-cw" class="w-3 h-3 animate-spin"></i>
-                                <span>Memuatkan data...</span>
-                            </span>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Auto-muat data dari Google Sheets & Google Drive setiap kali dibuka.</p>
-                    </div>
-                </div>
+    <!-- Menu: di sisi pada tablet/komputer, di bawah pada telefon -->
+    <nav class="side no-print" aria-label="Menu utama">
+        <div class="brand">
+            <span class="brand-ico"><i data-lucide="home" class="w-5 h-5"></i></span>
+            <span><strong>Bajet Renovasi</strong><small>Rumah 2 tingkat</small></span>
+        </div>
+        <button type="button" class="nav-btn" data-go="ringkasan" onclick="goView('ringkasan')"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Ringkasan</span></button><button type="button" class="nav-btn" data-go="senarai" onclick="goView('senarai')"><i data-lucide="list-checks" class="w-5 h-5"></i><span>Senarai Item</span></button><button type="button" class="nav-btn" data-go="pelan" onclick="goView('pelan')"><i data-lucide="map" class="w-5 h-5"></i><span>Pelan Rumah</span></button><button type="button" class="nav-btn" data-go="tetapan" onclick="goView('tetapan')"><i data-lucide="settings" class="w-5 h-5"></i><span>Tetapan</span></button>
+        <div class="side-budget">
+            <div class="ring" id="budget-ring"><span id="ring-pct">0%</span></div>
+            <p id="ring-text">Memuatkan...</p>
+        </div>
+    </nav>
 
-                <!-- Butang Tindakan Pantas (Butang Set Semula Asal Dibuang) -->
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button id="btn-install" onclick="installApp()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-charcoal text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-                        <i data-lucide="smartphone" class="w-4 h-4"></i>
-                        <span>Pasang Aplikasi</span>
-                    </button>
-                    <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Tambah Item</span>
-                    </button>
-                    <button onclick="openScriptModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-                        <i data-lucide="database" class="w-4 h-4"></i>
-                        <span>Apps Script DB</span>
-                    </button>
-                    <button onclick="pullFromSheet(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium transition active:scale-95">
-                        <i data-lucide="refresh-cw" class="w-4 h-4 text-sky-400"></i>
-                        <span>Muat Semula</span>
-                    </button>
-                    <button onclick="saveAll(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium transition active:scale-95">
-                        <i data-lucide="save" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Simpan ke Sheet</span>
-                    </button>
-                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium transition active:scale-95">
-                        <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
-                        <span>Eksport CSV</span>
-                    </button>
-                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium transition active:scale-95">
-                        <i data-lucide="printer" class="w-4 h-4 text-sky-400"></i>
-                        <span>Cetak / PDF</span>
-                    </button>
-                </div>
+    <div class="page">
+    <header class="hero">
+        <svg class="scene" viewBox="0 0 1200 380" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle class="sun" cx="760" cy="96" r="40"/><g class="stars" fill="#fff"><circle cx="420" cy="50" r="2"/><circle cx="560" cy="90" r="1.6"/><circle cx="660" cy="36" r="2.2"/><circle cx="900" cy="60" r="1.8"/><circle cx="1050" cy="110" r="2"/><circle cx="1140" cy="46" r="1.6"/><circle cx="240" cy="110" r="1.8"/></g><g class="cloud" style="animation-duration:70s"><g transform="translate(470 130) scale(1)" fill="#fff" opacity=".8"><circle cx="0" cy="0" r="18"/><circle cx="24" cy="-9" r="24"/><circle cx="52" cy="0" r="18"/><rect x="-14" y="0" width="82" height="18" rx="9"/></g></g><g class="cloud" style="animation-duration:95s"><g transform="translate(980 150) scale(0.8)" fill="#fff" opacity=".8"><circle cx="0" cy="0" r="18"/><circle cx="24" cy="-9" r="24"/><circle cx="52" cy="0" r="18"/><rect x="-14" y="0" width="82" height="18" rx="9"/></g></g><path class="h1" d="M0 262C140 190 230 176 340 230S560 150 700 206S960 140 1200 214V380H0Z"/><path class="h2" d="M0 300C180 236 330 266 470 286S820 226 980 262S1130 250 1200 262V380H0Z"/><path class="h3" d="M0 336C300 322 900 322 1200 336V380H0Z"/><g transform="translate(560 340) scale(0.95)"><path d="M0 0C4 -50 -4 -90 8 -132" stroke="#8a6242" stroke-width="8" fill="none" stroke-linecap="round"/><g fill="#2f8f6b"><path d="M8 -132C-20 -160 -50 -146 -60 -120C-40 -134 -16 -136 8 -132Z"/><path d="M8 -132C30 -164 62 -152 74 -124C52 -138 30 -138 8 -132Z"/><path d="M8 -132C-8 -128 -36 -112 -38 -84C-24 -106 -6 -120 8 -132Z"/><path d="M8 -132C26 -126 50 -108 52 -82C38 -104 22 -120 8 -132Z"/><path d="M8 -132C0 -162 14 -182 30 -186C22 -166 18 -148 8 -132Z"/></g></g><g transform="translate(620 340) scale(1)"><rect x="-4" y="-26" width="8" height="26" fill="#8a6242"/><circle cy="-46" r="26" fill="#3fa37c"/><circle cx="-14" cy="-36" r="17" fill="#368f6d"/></g><g transform="translate(660 0)"><path d="M-8 214 L60 172 L128 214Z" fill="#c2683c"/><rect x="0" y="212" width="120" height="128" fill="#fde7c8"/><rect x="0" y="272" width="120" height="7" fill="#c2683c"/>
+<g class="win"><rect x="14" y="226" width="36" height="32" rx="3"/><rect x="70" y="226" width="36" height="32" rx="3"/><rect x="62" y="292" width="44" height="30" rx="3"/></g><path d="M32 226v32M88 226v32M84 292v30" stroke="#fff" stroke-width="2.5"/><rect x="16" y="290" width="30" height="50" rx="3" fill="#7c4a2d"/><circle cx="40" cy="316" r="2" fill="#fff"/><path d="M-4 282h128l8 10H-12Z" fill="#c2683c" opacity=".85"/></g><g transform="translate(806 0)"><path d="M-8 214 L60 172 L128 214Z" fill="#4b6b94"/><rect x="0" y="212" width="120" height="128" fill="#fff7ed"/><rect x="0" y="272" width="120" height="7" fill="#4b6b94"/>
+<g class="win"><rect x="14" y="226" width="36" height="32" rx="3"/><rect x="70" y="226" width="36" height="32" rx="3"/><rect x="62" y="292" width="44" height="30" rx="3"/></g><path d="M32 226v32M88 226v32M84 292v30" stroke="#fff" stroke-width="2.5"/><rect x="16" y="290" width="30" height="50" rx="3" fill="#b45309"/><circle cx="40" cy="316" r="2" fill="#fff"/><path d="M-4 282h128l8 10H-12Z" fill="#4b6b94" opacity=".85"/></g><g transform="translate(806 0)" stroke="#D97706" stroke-width="4" fill="none" stroke-linecap="round"><path d="M-14 340V196M134 340V196M60 340V196"/><path d="M-20 270H140M-20 216H140" stroke-width="6" stroke="#92500a"/><path d="M-14 270L60 216M134 270L60 216" stroke-width="2.5"/><path d="M150 340L128 270M162 340L140 270M147 328h12M143 314h12M139 300h12M135 286h12" stroke="#64748B" stroke-width="3"/></g><g transform="translate(840 204)"><path d="M0 0h14v12H0z" fill="#38bdf8"/><path d="M0 0a7 6 0 0 1 14 0" fill="none" stroke="#475569" stroke-width="1.5"/></g><g transform="translate(990 0)"><path d="M-8 214 L60 172 L128 214Z" fill="#3c7d73"/><rect x="0" y="212" width="120" height="128" fill="#dbeee6"/><rect x="0" y="272" width="120" height="7" fill="#3c7d73"/>
+<g class="win"><rect x="14" y="226" width="36" height="32" rx="3"/><rect x="70" y="226" width="36" height="32" rx="3"/><rect x="62" y="292" width="44" height="30" rx="3"/></g><path d="M32 226v32M88 226v32M84 292v30" stroke="#fff" stroke-width="2.5"/><rect x="16" y="290" width="30" height="50" rx="3" fill="#334155"/><circle cx="40" cy="316" r="2" fill="#fff"/><path d="M-4 282h128l8 10H-12Z" fill="#3c7d73" opacity=".85"/></g><g transform="translate(1140 340) scale(1.05)"><rect x="-4" y="-26" width="8" height="26" fill="#8a6242"/><circle cy="-46" r="26" fill="#3fa37c"/><circle cx="-14" cy="-36" r="17" fill="#368f6d"/></g><g transform="translate(1180 340) scale(0.8)"><path d="M0 0C4 -50 -4 -90 8 -132" stroke="#8a6242" stroke-width="8" fill="none" stroke-linecap="round"/><g fill="#2f8f6b"><path d="M8 -132C-20 -160 -50 -146 -60 -120C-40 -134 -16 -136 8 -132Z"/><path d="M8 -132C30 -164 62 -152 74 -124C52 -138 30 -138 8 -132Z"/><path d="M8 -132C-8 -128 -36 -112 -38 -84C-24 -106 -6 -120 8 -132Z"/><path d="M8 -132C26 -126 50 -108 52 -82C38 -104 22 -120 8 -132Z"/><path d="M8 -132C0 -162 14 -182 30 -186C22 -166 18 -148 8 -132Z"/></g></g></svg>
+        <div class="hero-top">
+            <div class="hero-text">
+                <p id="hero-date" class="hero-date"></p>
+                <h1 id="hero-title">Selamat datang</h1>
+                <p id="hero-sub">Memuatkan data...</p>
+            </div>
+            <div class="hero-actions no-print">
+                <span id="sync-status-badge"></span>
+                <button type="button" class="round" onclick="pullFromSheet(true)" aria-label="Muat semula" title="Muat semula"><i data-lucide="refresh-cw" class="w-5 h-5"></i></button>
+                <button type="button" class="cta" onclick="openAddModal()" aria-label="Tambah item"><i data-lucide="plus" class="w-5 h-5"></i><span>Tambah Item</span></button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main>
 
         <!-- 4 Kad Ringkasan KPI Utama -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 break-inside-avoid">
+        <section data-view="ringkasan" class="kpis break-inside-avoid">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Keseluruhan Semasa</span>
@@ -206,7 +323,7 @@
         </section>
 
         <!-- Seksyen Galeri Rujukan Pelan Lantai & Pelan Siling -->
-        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 break-inside-avoid">
+        <section data-view="pelan" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 break-inside-avoid">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2">
@@ -278,23 +395,23 @@
         </section>
 
         <!-- Pecahan Bajet Mengikut Ruang -->
-        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 break-inside-avoid">
+        <section data-view="ringkasan" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 break-inside-avoid">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
                     <h2 class="font-display text-base sm:text-lg font-bold text-charcoal">Pecahan Bajet Mengikut Ruang</h2>
-                    <p class="text-xs text-slate-500">Klik pada mana-mana bar ruang untuk menapis senarai item di bawah</p>
+                    <p class="text-xs text-slate-500">Tekan satu ruang untuk membuka senarai itemnya</p>
                 </div>
                 <div class="text-xs font-medium text-slate-500 bg-sand px-3 py-1.5 rounded-xl border border-amber-200/70 self-start">
                     Kos Tertinggi: <strong id="top-room-name" class="text-charcoal">Memuatkan data...</strong> (<span id="top-room-amount" class="text-terracotta font-bold">Memuatkan data...</span>)
                 </div>
             </div>
-            <div id="room-chart-container" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+            <div id="room-chart-container" class="rooms">
                 <div class="text-sm text-slate-400 font-medium py-2">Memuatkan data...</div>
             </div>
         </section>
 
         <!-- Kawalan Penapis, Carian & Jadual Bajet -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <section data-view="senarai" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
             <div class="p-4 sm:p-6 border-b border-slate-200 space-y-4 no-print">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start">
@@ -368,7 +485,14 @@
                 </button>
             </div>
         </section>
+
+        <section data-view="tetapan" class="bg-white rounded-2xl p-5 sm:p-6 no-print">
+            <div class="sets">
+                <button type="button" id="btn-install" class="set-btn hidden" onclick="installApp()"><i data-lucide="smartphone" class="w-5 h-5"></i><span><strong>Pasang Aplikasi</strong><small>Letak ikon pada skrin utama</small></span></button><button type="button"  class="set-btn" onclick="saveAll(true)"><i data-lucide="save" class="w-5 h-5"></i><span><strong>Simpan ke Sheet</strong><small>Perubahan juga disimpan sendiri</small></span></button><button type="button"  class="set-btn" onclick="exportCSV()"><i data-lucide="download" class="w-5 h-5"></i><span><strong>Eksport CSV</strong><small>Buka dalam Excel atau Sheets</small></span></button><button type="button"  class="set-btn" onclick="window.print()"><i data-lucide="printer" class="w-5 h-5"></i><span><strong>Cetak / PDF</strong><small>Semua item dan pelan yang dipilih</small></span></button><button type="button"  class="set-btn" onclick="openScriptModal()"><i data-lucide="database" class="w-5 h-5"></i><span><strong>Sambungan Google Sheet</strong><small>Tukar URL Apps Script</small></span></button>
+            </div>
+        </section>
     </main>
+    </div>
 
     <!-- Lightbox Zum Skrin Penuh Pelan -->
     <div id="plan-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-xs p-4">
@@ -676,7 +800,7 @@
             });
             document.getElementById('kpi-active-items').textContent = 'Data belum dimuatkan';
             document.getElementById('budget-status-text').innerHTML = `<span>Data belum dimuatkan</span><span>${dash}</span>`;
-            document.getElementById('room-chart-container').innerHTML = `<div class="text-sm text-slate-500 font-medium py-2">Data belum dimuatkan.</div>`;
+            document.getElementById('room-chart-container').innerHTML = `<div class="load-err"><strong>Data tidak dapat dimuatkan</strong><p>${escapeHtml(message)}. Data di Google Sheet anda tidak diubah.</p><button type="button" class="cta" onclick="pullFromSheet(true)">Cuba Semula</button></div>`;
             document.getElementById('budget-table-body').innerHTML = `
                 <tr>
                     <td colspan="8" class="py-12 px-4 text-center">
@@ -689,6 +813,7 @@
             document.getElementById('plan-status-caption').innerHTML = `<span>Pelan belum dimuatkan</span>`;
             document.getElementById('btn-zoom-plan').classList.add('hidden');
             document.getElementById('btn-clear-plan').classList.add('hidden');
+            updateHero();
         }
 
         function renderAll() {
@@ -1209,6 +1334,7 @@
             }
 
             renderRoomChart(roomTotals, grandTotal);
+            updateHero();
         }
 
         function renderRoomChart(roomTotals, grandTotal) {
@@ -1225,29 +1351,80 @@
                 document.getElementById('top-room-amount').textContent = formatRM(sortedRooms[0].total);
             }
 
-            const maxVal = Math.max(...sortedRooms.map(r => r.total), 1);
-            container.innerHTML = sortedRooms.map((item, idx) => {
-                const sharePct = grandTotal > 0 ? ((item.total / grandTotal) * 100).toFixed(1) : '0.0';
-                const barWidthPct = (item.total / maxVal) * 100;
-                const barColor = idx === 0 ? 'bg-terracotta' : idx === 1 ? 'bg-charcoal' : 'bg-slate-600';
+            container.innerHTML = sortedRooms.map(item => {
+                const share = grandTotal > 0 ? (item.total / grandTotal) * 100 : 0;
+                const [icon, tone] = ROOM_STYLE[item.room] || ['package', 'slate'];
+                const active = items.filter(i => i.room === item.room && i.active).length;
                 return `
-                    <div class="group cursor-pointer" data-room="${escapeHtml(item.room)}" onclick="setRoomFilter(this.dataset.room)">
-                        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-charcoal group-hover:text-terracotta transition">${escapeHtml(item.room)}</span>
-                                <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">${escapeHtml(item.floor)}</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-charcoal">${formatRM(item.total)}</span>
-                                <span class="text-xs text-slate-400 w-12 text-right">(${sharePct}%)</span>
-                            </div>
-                        </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                            <div class="${barColor} h-2.5 rounded-full progress-transition group-hover:opacity-90" style="width: ${barWidthPct}%"></div>
-                        </div>
-                    </div>`;
+                    <button type="button" class="room tone-${tone}" data-room="${escapeHtml(item.room)}" onclick="openRoom(this.dataset.room)">
+                        <span class="room-head"><span class="room-ico"><i data-lucide="${icon}" class="w-5 h-5"></i></span><span class="room-pct">${share.toFixed(1)}%</span></span>
+                        <strong>${escapeHtml(item.room)}</strong>
+                        <small>${escapeHtml(item.floor)}, ${active} item aktif</small>
+                        <span class="room-total">${formatRM(item.total)}</span>
+                        <span class="room-bar"><span style="width:${share}%"></span></span>
+                    </button>`;
             }).join('');
+            refreshIcons();
         }
+
+        const ROOM_STYLE = {
+            'Ruang Tamu': ['sofa', 'coral'], 'Dapur': ['cooking-pot', 'amber'], 'Tandas Bawah': ['bath', 'sky'],
+            'Bilik Bawah': ['bed-single', 'green'], 'Master Bedroom': ['bed-double', 'violet'], 'Tandas Atas': ['shower-head', 'pink']
+        };
+
+        function openRoom(room) {
+            selectedRoom = 'ALL';
+            document.getElementById('search-input').value = '';
+            setRoomFilter(room);
+            goView('senarai');
+        }
+
+        const VIEWS = {
+            ringkasan: null,
+            senarai: ['Senarai Item', 'Ubah harga dan kuantiti, atau matikan item yang ditangguhkan'],
+            pelan: ['Pelan Rumah', 'Pelan lantai dan siling untuk kedua-dua tingkat'],
+            tetapan: ['Tetapan', 'Simpan, eksport, cetak dan sambungan']
+        };
+
+        // Alamat #pelan, #senarai dan lain-lain membolehkan butang Kembali Android berfungsi.
+        function goView(view) {
+            if (location.hash.slice(1) === view) applyView();
+            else location.hash = view;
+        }
+
+        function applyView() {
+            const view = location.hash.slice(1) in VIEWS ? location.hash.slice(1) : 'ringkasan';
+            document.body.dataset.show = view;
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                if (b.dataset.go === view) b.setAttribute('aria-current', 'page');
+                else b.removeAttribute('aria-current');
+            });
+            updateHero();
+            window.scrollTo(0, 0);
+        }
+
+        function updateHero() {
+            const now = new Date(), h = now.getHours();
+            document.body.dataset.time = h >= 5 && h < 17 ? 'siang' : h >= 17 && h < 19 ? 'petang' : 'malam';
+            document.getElementById('hero-date').textContent = now.toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const ready = hasLoaded && !isInitialLoading;
+            const target = getTargetBudget();
+            const total = items.reduce((sum, i) => i.active ? sum + i.price * i.qty : sum, 0);
+            const pct = target > 0 ? (total / target) * 100 : 0;
+            const status = !ready ? (isInitialLoading ? 'Memuatkan data...' : 'Data belum dimuatkan')
+                : target === 0 ? 'Tetapkan sasaran bajet anda'
+                : total > target ? `Lebih ${formatRM(total - target)} daripada sasaran` : `Baki ${formatRM(target - total)} daripada sasaran`;
+            const custom = VIEWS[document.body.dataset.show];
+            const greeting = h >= 5 && h < 12 ? 'Selamat pagi' : h >= 12 && h < 14 ? 'Selamat tengah hari' : h >= 14 && h < 19 ? 'Selamat petang' : 'Selamat malam';
+            document.getElementById('hero-title').textContent = custom ? custom[0] : greeting;
+            document.getElementById('hero-sub').textContent = custom ? custom[1] : status;
+            const ring = document.getElementById('budget-ring');
+            ring.style.setProperty('--p', `${ready ? Math.min(100, pct) : 0}%`);
+            ring.classList.toggle('over', ready && pct > 100);
+            document.getElementById('ring-pct').textContent = ready && target > 0 ? `${Math.round(pct)}%` : '\u2014';
+            document.getElementById('ring-text').textContent = status;
+        }
+        window.addEventListener('hashchange', applyView);
 
         function setFloorFilter(floor) {
             selectedFloor = floor;
@@ -1597,7 +1774,7 @@
             navigator.serviceWorker.register('sw.js').catch(err => console.error('Service worker:', err));
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('DOMContentLoaded', () => { applyView(); initApp(); });
     </script>
 </body>
 </html>
