@@ -1,7 +1,7 @@
 // Simpan rangka aplikasi supaya ia tetap terbuka tanpa internet.
 // Data Google Sheets & Drive tidak pernah disimpan di sini.
-const CACHE = 'bajet-renovasi-v1';
-const FILES = ['./', 'app.css', 'lucide.min.js', 'inter.woff2', 'jakarta.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'bajet-renovasi-v2';
+const FILES = ['./', 'app.css', 'lucide.min.js', 'inter.woff2', 'jakarta.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'rumah.webp'];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
