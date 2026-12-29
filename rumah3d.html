@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #stick{position:fixed;left:20px;bottom:76px;width:116px;height:116px;border-radius:50%;background:#fbf4e855;border:2px solid #fbf4e8cc;touch-action:none}
 #knob{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:var(--paper);box-shadow:0 2px 8px #2e221955}
 #lift{position:fixed;right:12px;bottom:76px;display:grid;gap:4px}#lift button{min-width:76px}
-.seat{position:fixed;left:0;top:0;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#2e2219;background:#fffaf08c;box-shadow:0 0 0 2px #ffffffb3,0 2px 10px #2e221940;transition:none}
+.seat{position:fixed;left:0;top:0;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#2e2219;background:#fffaf08c;box-shadow:0 0 0 1.5px #ffffffb3,0 1px 6px #2e221938;transition:none}
 #stand{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--wood);color:#fff6e6}
 #lens{position:fixed;right:12px;top:142px;min-height:36px;font-size:13px;padding:0 12px}
 #qual{position:fixed;right:12px;top:100px;min-height:36px;font-size:13px;padding:0 12px}
@@ -731,7 +731,7 @@ const SEATS=[['Sofa, menghadap TV',8.52,5.15,-PI/2,1.12,0],['Sofa, menghadap pin
  ['Katil bilik atas 1',1.125,.62,PI,1.2,1],['Meja belajar bilik atas 1',2.48,.8,0,1.18,1],['Katil bilik atas 2',1.125,ZE-.62,0,1.2,1],['Meja belajar bilik atas 2',2.48,5.75,PI,1.18,1],['Balkoni master, kerusi dalam',10.84,.5,PI-.25,1.16,1],['Balkoni master, kerusi luar',11.27,1.4,-.5,1.16,1]];
 const OUTS=[[9,3.85],[10.5,4.6],[6.36,3.7],[5.3,2.3],[7.45,2.1],[7.9,1.3],[9.6,1.35],[6.86,5.15],[3.05,4.35],[4.38,4.2],[5.72,4.2],[9.4,3],[8.9,5.2],[2.3,1.9],[2.3,1.6],[2.4,4.6],[2.4,5],[10.8,1.95],[10.8,1.95]];
 let sit=null,EH=1.58,mv=null;
-const marks=SEATS.map(q=>{const b=document.createElement('button');b.className='seat';b.hidden=true;b.setAttribute('aria-label','Duduk: '+q[0]);b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v5H5zM7 16v5M17 16v5"/></svg>';b.onclick=()=>sitAt(q);$('seats').append(b);return{q,b,at:new T.Vector3(q[1],q[5]*FL+1.02,q[2]),on:false,sx:0,sy:0}});
+const marks=SEATS.map(q=>{const b=document.createElement('button');b.className='seat';b.hidden=true;b.setAttribute('aria-label','Duduk: '+q[0]);b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v5H5zM7 16v5M17 16v5"/></svg>';b.onclick=()=>sitAt(q);$('seats').append(b);return{q,b,at:new T.Vector3(q[1],q[5]*FL+1.02,q[2]),on:false,sx:0,sy:0}});
 function glide(x,z,yaw,pitch,h){yaw=pl.yaw+Math.atan2(Math.sin(yaw-pl.yaw),Math.cos(yaw-pl.yaw));const a=[pl.x,pl.z,pl.yaw,pl.pitch,EH],b=[x,z,yaw,pitch,h];vel.x=vel.z=0;if(still){[pl.x,pl.z,pl.yaw,pl.pitch,EH]=b;mv=null}else mv={a,b,t:0}}
 function sitAt(q){sit=q;pl.y=q[5]*FL;glide(q[1],q[2],q[3],-.06,q[4]);$('stand').hidden=false;tip(q[0]+'. Seret untuk pandang sekeliling.')}
 function reset(){sit=null;mv=null;EH=1.58;$('stand').hidden=true}
@@ -741,7 +741,7 @@ function stand(){if(!sit)return;const q=sit,b=standSpot(q);reset();EH=q[4];pl.y=
 $('stand').onclick=stand;
 function seatMarks(){for(const m of marks){const q=m.q,dx=m.at.x-cam.position.x,dy=m.at.y-cam.position.y,dz=m.at.z-cam.position.z,d=Math.hypot(dx,dy,dz);let on=!over&&!mv&&q!==sit&&q[5]===lvl&&Math.abs(pl.y-q[5]*FL)<.3&&d<5.5&&d>.45;
   if(on){pv.copy(m.at).project(cam);on=pv.z<1&&Math.abs(pv.x)<.97&&Math.abs(pv.y)<.95&&hit(cam.position.x,cam.position.y,cam.position.z,dx/d,dy/d,dz/d,d,-9)>=d-.12}
-  if(on){m.sx=(pv.x+1)/2*innerWidth;m.sy=(1-pv.y)/2*innerHeight;const k=Math.max(.68,Math.min(1.1,1.35-d*.14));m.b.style.transform=`translate(${m.sx}px,${m.sy}px) translate(-50%,-50%) scale(${k})`;m.b.style.opacity=Math.min(1,(5.5-d)*1.2)}
+  if(on){m.sx=(pv.x+1)/2*innerWidth;m.sy=(1-pv.y)/2*innerHeight;const k=Math.max(.72,Math.min(1,1.2-d*.1));m.b.style.transform=`translate(${m.sx}px,${m.sy}px) translate(-50%,-50%) scale(${k})`;m.b.style.opacity=Math.min(1,(5.5-d)*1.2)}
   if(on!==m.on){m.on=on;m.b.hidden=!on}}}
 const seatNear=(x,y)=>{let b=null,bd=30;for(const m of marks)if(m.on){const d=Math.hypot(m.sx-x,m.sy-y);if(d<bd){bd=d;b=m}}return b};
 function vis(){for(const l in layers){const u=l[0]==='U',f=/fan/.test(l);layers[l].visible=!over||(lvl?l!=='UR'&&!(u&&f):!u&&!f&&l!=='ceil')}for(const[e,,l]of TAGS)e.hidden=!over||l!==lvl}
