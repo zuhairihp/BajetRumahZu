@@ -101,7 +101,7 @@
             .page { margin-left: 248px; padding: 16px 16px 32px 0; }
         }
         @media screen and (max-width: 899px) {
-            .side { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 22px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(255,255,255,.9); }
+            .side { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 22px; padding: 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgba(255,255,255,.9); }
             .brand, .side-budget { display: none; } .nav-btn { flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 0 2px; font-size: 11.5px; }
             .page { padding: 10px 10px 100px; } main { margin: -60px 8px 0; } #toast-container { bottom: 92px; }
             .kpis { grid-template-columns: 1fr 1fr; } .kpis [id$="-total"] { font-size: 20px !important; }
@@ -247,7 +247,7 @@
             <span class="brand-ico"><i data-lucide="home" class="w-5 h-5"></i></span>
             <span><strong>Bajet Renovasi</strong><small>Rumah 2 tingkat</small></span>
         </div>
-        <button type="button" class="nav-btn" data-go="ringkasan" onclick="goView('ringkasan')"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Ringkasan</span></button><button type="button" class="nav-btn" data-go="senarai" onclick="goView('senarai')"><i data-lucide="list-checks" class="w-5 h-5"></i><span>Senarai Item</span></button><button type="button" class="nav-btn" data-go="pelan" onclick="goView('pelan')"><i data-lucide="map" class="w-5 h-5"></i><span>Pelan Rumah</span></button><button type="button" class="nav-btn" data-go="tetapan" onclick="goView('tetapan')"><i data-lucide="settings" class="w-5 h-5"></i><span>Tetapan</span></button>
+        <button type="button" class="nav-btn" data-go="ringkasan" onclick="goView('ringkasan')"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Ringkasan</span></button><button type="button" class="nav-btn" data-go="senarai" onclick="goView('senarai')"><i data-lucide="list-checks" class="w-5 h-5"></i><span>Senarai Item</span></button><button type="button" class="nav-btn" data-go="pelan" onclick="goView('pelan')"><i data-lucide="map" class="w-5 h-5"></i><span>Pelan Rumah</span></button><a class="nav-btn" href="rumah3d.html"><i data-lucide="box" class="w-5 h-5"></i><span>Rumah 3D</span></a><button type="button" class="nav-btn" data-go="tetapan" onclick="goView('tetapan')"><i data-lucide="settings" class="w-5 h-5"></i><span>Tetapan</span></button>
         <div class="side-budget">
             <div class="ring" id="budget-ring"><span id="ring-pct">0%</span></div>
             <p id="ring-text">Memuatkan...</p>
@@ -364,6 +364,10 @@
                         <i data-lucide="upload" class="w-4 h-4"></i>
                         <span>Muat Naik & Simpan ke Drive</span>
                     </button>
+                    <a href="rumah3d.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-charcoal hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                        <i data-lucide="box" class="w-4 h-4"></i>
+                        <span>Jelajah Rumah 3D</span>
+                    </a>
                     <button type="button" id="btn-zoom-plan" onclick="openLightbox()"
                         class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-charcoal text-xs sm:text-sm font-semibold transition">
                         <i data-lucide="maximize-2" class="w-4 h-4 text-slate-600"></i>

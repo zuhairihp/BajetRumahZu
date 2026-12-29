@@ -20,3 +20,4 @@ Aplikasi web yang boleh dipasang pada Android. Data disimpan dalam Google Sheets
 - Jangan muat naik `Code.gs` ke sini.
 - Internet diperlukan untuk memuatkan dan menyimpan data.
 - Untuk mengemas kini aplikasi, muat naik fail baharu. Aplikasi mengambilnya apabila dibuka semula. Rupa lama boleh dipulihkan melalui sejarah commit. `app.css` hanya mengandungi gaya yang digunakan sekarang, jadi kelas Tailwind baharu perlu dijana semula.
+- `rumah3d.html` ialah paparan 3D rumah (menu **Rumah 3D**). Ia memerlukan `three.min.js`, dan tidak membaca atau mengubah data bajet.

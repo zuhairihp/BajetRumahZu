@@ -1,7 +1,7 @@
 // Simpan rangka aplikasi supaya ia tetap terbuka tanpa internet.
 // Data Google Sheets & Drive tidak pernah disimpan di sini.
-const CACHE = 'bajet-renovasi-v2';
-const FILES = ['./', 'app.css', 'lucide.min.js', 'inter.woff2', 'jakarta.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'rumah.webp'];
+const CACHE = 'bajet-renovasi-v3';
+const FILES = ['./', 'app.css', 'lucide.min.js', 'inter.woff2', 'jakarta.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'rumah.webp', 'rumah3d.html', 'three.min.js'];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,7 +17,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
     const url = new URL(e.request.url);
     if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-    const key = e.request.mode === 'navigate' ? './' : e.request;
+    // Paparan 3D ialah halaman berasingan; jangan simpan ia sebagai halaman utama.
+    const key = url.pathname.endsWith('/rumah3d.html') ? 'rumah3d.html' : e.request.mode === 'navigate' ? './' : e.request;
     const network = fetch(e.request, { cache: 'no-cache' }).then(async res => {
         if (res.ok) await (await caches.open(CACHE)).put(key, res.clone());
         return res;
