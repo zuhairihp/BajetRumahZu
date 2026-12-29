@@ -28,8 +28,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #stick{position:fixed;left:20px;bottom:76px;width:116px;height:116px;border-radius:50%;background:#fbf4e855;border:2px solid #fbf4e8cc;touch-action:none}
 #knob{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:var(--paper);box-shadow:0 2px 8px #2e221955}
 #lift{position:fixed;right:12px;bottom:76px;display:grid;gap:4px}#lift button{min-width:76px}
+.seat{position:fixed;left:0;top:0;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#2e2219;background:#fffaf08c;box-shadow:0 0 0 2px #ffffffb3,0 2px 10px #2e221940;transition:none}
+#stand{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--wood);color:#fff6e6}
+#lens{position:fixed;right:12px;top:142px;min-height:36px;font-size:13px;padding:0 12px}
 #qual{position:fixed;right:12px;top:100px;min-height:36px;font-size:13px;padding:0 12px}
-#tip{position:fixed;left:50%;top:150px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--wood);color:#fff6e6;border-radius:12px;padding:10px 14px;font-size:15px;text-align:center;transition:opacity .5s;pointer-events:none}
+#tip{position:fixed;left:50%;top:190px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--wood);color:#fff6e6;border-radius:12px;padding:10px 14px;font-size:15px;text-align:center;transition:opacity .5s;pointer-events:none}
 .tag{position:fixed;left:0;top:0;background:var(--paper);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
 #load{position:fixed;inset:0;background:#e6d6bd;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;transition:opacity .6s}
 #load h1{font-size:34px;line-height:1.05;margin:0}
@@ -41,9 +44,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Paparan 3D rumah"></canvas>
+<div id="seats"></div>
 <div id="top"><div id="acts"><a id="back" href="./#pelan" aria-label="Kembali ke Bajet Renovasi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span>Bajet</span></a><button id="over" aria-pressed="false">Dari atas</button><button id="night" aria-pressed="false">Malam</button></div><canvas id="map" width="264" height="160" aria-label="Peta kedudukan"></canvas></div>
 <button id="qual" aria-label="Tukar kualiti paparan">Kualiti: tinggi</button>
+<button id="lens" aria-label="Tukar sudut pandangan">Sudut: lebar</button>
 <div id="tip" hidden></div>
+<button id="stand" hidden>Berdiri</button>
 <div id="stick" aria-hidden="true"><div id="knob"></div></div>
 <div id="lift"><button id="lv1" aria-pressed="false" aria-label="Tingkat atas">Atas</button><button id="lv0" aria-pressed="true" aria-label="Tingkat bawah">Bawah</button></div>
 <div id="rooms"></div>
@@ -696,14 +702,14 @@ const keys={},joy={x:0,y:0};let over=false;const orb={a:.0,e:1.12,d:15};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy.x=joy.y=0});
 const pts=new Map();let moved=0,pin=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;pin=0;cv.focus({preventScroll:true})});
-cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(pts.size===2&&over){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)orb.d=Math.max(6,Math.min(34,orb.d*pin/d));pin=d;return}
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){cv.style.cursor=!over&&seatNear(e.clientX,e.clientY)?'pointer':'';return}if(mv&&mv.t>.5)mv=null;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin){if(over)orb.d=Math.max(6,Math.min(34,orb.d*pin/d));else{zoom-=(d-pin)*.12;setFov()}}pin=d;return}
   if(over){orb.a-=dx*.006;orb.e=Math.max(.35,Math.min(1.55,orb.e+dy*.005))}else{pl.yaw+=dx*.0052;pl.pitch=Math.max(-1.3,Math.min(1.3,pl.pitch+dy*.0045))}});
 const ray=new T.Raycaster();
-const up=e=>{if(!pts.delete(e.pointerId))return;if(e.type==='pointerup'&&over&&moved<8){ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const o=ray.ray,Y=lvl*FL,t=(Y-o.origin.y)/o.direction.y,x=o.origin.x+o.direction.x*t,z=o.origin.z+o.direction.z*t;
+const up=e=>{if(!pts.delete(e.pointerId))return;if(e.type==='pointerup'&&!over&&!pts.size&&moved<9){const m=seatNear(e.clientX,e.clientY);if(m){sitAt(m.q);return}}if(e.type==='pointerup'&&over&&moved<8){ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const o=ray.ray,Y=lvl*FL,t=(Y-o.origin.y)/o.direction.y,x=o.origin.x+o.direction.x*t,z=o.origin.z+o.direction.z*t;
    let b=null,bd=1;for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){const X=x+i*.1,Z=z+j*.1,d=Math.hypot(i,j)*.1;if(d<bd&&ground(X,Z,Y)===Y&&free(X,Z,Y)){bd=d;b=[X,Z]}}if(b){pl.x=b[0];pl.z=b[1];pl.y=eye=Y;setOver(false)}}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();if(over)orb.d=Math.max(6,Math.min(34,orb.d*(1+e.deltaY*.001)))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(over)orb.d=Math.max(6,Math.min(34,orb.d*(1+e.deltaY*.001)));else{zoom+=e.deltaY*.02;setFov()}},{passive:false});
 const st=$('stick'),kn=$('knob');const jm=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-58)/44,y=(e.clientY-r.top-58)/44;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};
 let jid=null;st.addEventListener('pointerdown',e=>{jid=e.pointerId;st.setPointerCapture(jid);jm(e);hideTip()});st.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});for(const t of['pointerup','pointercancel'])st.addEventListener(t,()=>{jid=null;joy.x=joy.y=0;kn.style.transform=''});
 const ROOMS=[[['Ruang tamu',4.35,3.05,-PI/2-.12],['TV',9.0,3.85,-1.95],['Meja makan',7.9,3.35,.72],['Sudut tingkap',8.3,2.3,-.55],['Dapur',3.0,2.85,.72],['Bilik tidur',3.05,4.35,2.45],['Tandas',3.86,1.68,-.72,-.42],['Tangga',4.75,2.75,PI-.06,-.02],['Bawah tangga',6.2,3.6,PI+.17,-.2],['Laman',15.1,1.6,PI/2+.12,.13]],
@@ -717,8 +723,30 @@ const TAGS=[['Dapur',1.8,1.6,0],['Tandas',4.3,1,0],['Ruang makan',6.36,2.2,0],['
 function hideTip(){$('tip').style.opacity=0}
 let tt;function tip(s){const t=$('tip');t.hidden=false;t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(hideTip,6000)}
 let laci=0;
+/* ---------- Duduk: pandangan dari tempat duduk ---------- */
+/* [nama, x, z, arah pandang, tinggi mata dari lantai, tingkat] */
+const SEATS=[['Sofa, menghadap TV',8.52,5.15,-PI/2,1.12,0],['Sofa, menghadap pintu depan',9.35,5.88,.12,1.12,0],['Meja makan, hujung',6.36,3.1,0,1.18,0],['Meja makan, kiri',5.8,2.1,-PI/2,1.18,0],['Meja makan, kanan',6.92,2.1,PI/2,1.18,0],
+ ['Sudut tingkap, kiri',8.24,.72,-PI/2,1.16,0],['Sudut tingkap, kanan',9.6,.72,PI/2,1.16,0],['Bangku bawah tangga',6.86,6.1,.06,1.2,0],['Katil bilik tidur',2.05,5.92,0,1.2,0],
+ ['Ruang rehat, kerusi kiri',4.38,4.76,-.25,1.12,1],['Ruang rehat, kerusi kanan',5.72,4.76,.25,1.12,1],['Katil master',8.76,.62,PI,1.2,1],['Meja kerja master',8.36,5.65,PI/2,1.18,1],
+ ['Katil bilik atas 1',1.125,.62,PI,1.2,1],['Meja belajar bilik atas 1',2.48,.8,0,1.18,1],['Katil bilik atas 2',1.125,ZE-.62,0,1.2,1],['Meja belajar bilik atas 2',2.48,5.75,PI,1.18,1],['Balkoni master, kerusi dalam',10.84,.5,PI-.25,1.16,1],['Balkoni master, kerusi luar',11.27,1.4,-.5,1.16,1]];
+const OUTS=[[9,3.85],[10.5,4.6],[6.36,3.7],[5.3,2.3],[7.45,2.1],[7.9,1.3],[9.6,1.35],[6.86,5.15],[3.05,4.35],[4.38,4.2],[5.72,4.2],[9.4,3],[8.9,5.2],[2.3,1.9],[2.3,1.6],[2.4,4.6],[2.4,5],[10.8,1.95],[10.8,1.95]];
+let sit=null,EH=1.58,mv=null;
+const marks=SEATS.map(q=>{const b=document.createElement('button');b.className='seat';b.hidden=true;b.setAttribute('aria-label','Duduk: '+q[0]);b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M5 11h14v5H5zM7 16v5M17 16v5"/></svg>';b.onclick=()=>sitAt(q);$('seats').append(b);return{q,b,at:new T.Vector3(q[1],q[5]*FL+1.02,q[2]),on:false,sx:0,sy:0}});
+function glide(x,z,yaw,pitch,h){yaw=pl.yaw+Math.atan2(Math.sin(yaw-pl.yaw),Math.cos(yaw-pl.yaw));const a=[pl.x,pl.z,pl.yaw,pl.pitch,EH],b=[x,z,yaw,pitch,h];vel.x=vel.z=0;if(still){[pl.x,pl.z,pl.yaw,pl.pitch,EH]=b;mv=null}else mv={a,b,t:0}}
+function sitAt(q){sit=q;pl.y=q[5]*FL;glide(q[1],q[2],q[3],-.06,q[4]);$('stand').hidden=false;tip(q[0]+'. Seret untuk pandang sekeliling.')}
+function reset(){sit=null;mv=null;EH=1.58;$('stand').hidden=true}
+/* bangun ke lantai kosong paling dekat di hadapan tempat duduk (OUTS) */
+function standSpot(q){const Y=q[5]*FL,o=OUTS[SEATS.indexOf(q)];let b=null,bd=9;for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const x=o[0]+i*.08,z=o[1]+j*.08,d=Math.hypot(i,j);if(d<bd&&ground(x,z,Y)===Y&&free(x,z,Y)){bd=d;b=[x,z]}}return b}
+function stand(){if(!sit)return;const q=sit,b=standSpot(q);reset();EH=q[4];pl.y=q[5]*FL;if(b)glide(b[0],b[1],pl.yaw,pl.pitch,1.58);else go(0,q[5])}
+$('stand').onclick=stand;
+function seatMarks(){for(const m of marks){const q=m.q,dx=m.at.x-cam.position.x,dy=m.at.y-cam.position.y,dz=m.at.z-cam.position.z,d=Math.hypot(dx,dy,dz);let on=!over&&!mv&&q!==sit&&q[5]===lvl&&Math.abs(pl.y-q[5]*FL)<.3&&d<5.5&&d>.45;
+  if(on){pv.copy(m.at).project(cam);on=pv.z<1&&Math.abs(pv.x)<.97&&Math.abs(pv.y)<.95&&hit(cam.position.x,cam.position.y,cam.position.z,dx/d,dy/d,dz/d,d,-9)>=d-.12}
+  if(on){m.sx=(pv.x+1)/2*innerWidth;m.sy=(1-pv.y)/2*innerHeight;const k=Math.max(.68,Math.min(1.1,1.35-d*.14));m.b.style.transform=`translate(${m.sx}px,${m.sy}px) translate(-50%,-50%) scale(${k})`;m.b.style.opacity=Math.min(1,(5.5-d)*1.2)}
+  if(on!==m.on){m.on=on;m.b.hidden=!on}}}
+const seatNear=(x,y)=>{let b=null,bd=30;for(const m of marks)if(m.on){const d=Math.hypot(m.sx-x,m.sy-y);if(d<bd){bd=d;b=m}}return b};
 function vis(){for(const l in layers){const u=l[0]==='U',f=/fan/.test(l);layers[l].visible=!over||(lvl?l!=='UR'&&!(u&&f):!u&&!f&&l!=='ceil')}for(const[e,,l]of TAGS)e.hidden=!over||l!==lvl}
-function setOver(b){over=b;vis();$('stick').hidden=b;$('over').textContent=b?'Masuk rumah':'Dari atas';$('over').setAttribute('aria-pressed',b);if(b){orb.a=innerWidth<innerHeight?PI/2:0;orb.d=innerWidth<innerHeight?15.5:13;tip('Seret untuk pusing, cubit untuk zum. Ketuk lantai untuk masuk di situ.')}else hideTip()}
+function setOver(b){if(b&&sit){const w=standSpot(sit);if(w){pl.x=w[0];pl.z=w[1]}}reset();over=b;vis();setFov();$('lens').hidden=b;$('stick').hidden=b;$('over').textContent=b?'Masuk rumah':'Dari atas';$('over').setAttribute('aria-pressed',b);if(b){orb.a=innerWidth<innerHeight?PI/2:0;orb.d=innerWidth<innerHeight?15.5:13;tip('Seret untuk pusing, cubit untuk zum. Ketuk lantai untuk masuk di situ.')}else hideTip()}
+$('lens').onclick=()=>{lens=(lens+1)%3;zoom=0;setFov();try{localStorage.setItem('rumah3d-sudut',lens)}catch(e){}};
 $('qual').onclick=()=>{wd=true;quality(!high,true)};
 $('over').onclick=()=>setOver(!over);$('night').onclick=()=>{isNight=!isNight;$('night').textContent=isNight?'Siang':'Malam';$('night').setAttribute('aria-pressed',isNight);applyLight()};
 // peta kecil
@@ -730,21 +758,26 @@ const base2=(()=>{const c=document.createElement('canvas');c.width=264;c.height=
   g.fillStyle='#cfc3b2';g.fillRect(mx(X4),mz(-.6),(X3-X4)*20,(ZB+.6)*20);g.fillRect(mx(X2),mz(0),(X1-X2)*20,ZD*20);g.fillStyle='#b98f5e';g.fillRect(mx(S.x0),mz(S.zv),(S.xw-S.x0)*20,(ZE-S.zv)*20);g.fillRect(mx(S.xv),mz(S.z0),(S.xw-S.xv)*20,(S.zv-S.z0)*20);
   g.strokeStyle='#4a3324';g.lineWidth=4;const l=(...p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(mx(p[i]),mz(p[i+1]));g.stroke()};l(X4,ZB,X4,0,0,0,0,ZE,X2,ZE,X2,2.45);l(X2,.94,X2,0,X3,0,X3,2.51);l(X4,ZB,5.52,ZB);l(7.02,ZB,X3,ZB);l(X4,0,X4,ZC,4.34,ZC);l(X5,0,X5,2.51);l(0,ZD,X5,ZD);l(X5,3.3,X5,3.55);l(X5,4.35,X5,ZE);l(X3,3.3,X3,ZE);g.lineWidth=2;l(X4,0,X4,-.6,X3,-.6,X3,0);l(X2,0,X1,0,X1,ZD,X2,ZD);return c})();
 function drawMap(){mc.clearRect(0,0,264,160);mc.drawImage(lvl?base2:base,0,0);const x=Math.max(8,Math.min(256,mx(pl.x))),y=Math.max(8,Math.min(152,mz(pl.z)));mc.save();mc.translate(x,y);mc.rotate(-pl.yaw);mc.fillStyle='#c4502e55';mc.beginPath();mc.moveTo(0,0);mc.arc(0,0,38,-PI/2-.55,-PI/2+.55);mc.fill();mc.restore();mc.fillStyle='#c4502e';mc.beginPath();mc.arc(x,y,8,0,7);mc.fill()}
-const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?80:62;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+/* sudut pandangan: [skrin melintang, skrin tegak] darjah menegak; cubit atau skrol untuk laras halus */
+const LENS=[['biasa',62,80],['lebar',78,97],['paling lebar',92,110]];let lens=1,zoom=0;
+try{const v=localStorage.getItem('rumah3d-sudut');if(v!==null&&LENS[+v])lens=+v}catch(e){}
+function setFov(){const t=Math.max(0,Math.min(1,1.5-innerWidth/innerHeight)),L=over?LENS[0]:LENS[lens],f=L[1]+(L[2]-L[1])*t;cam.fov=over?f:Math.max(35,Math.min(115,f+zoom));if(!over)zoom=cam.fov-f;cam.updateProjectionMatrix();$('lens').textContent='Sudut: '+LENS[lens][0]}
+const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;setFov()};addEventListener('resize',size);size();
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last=0,bob=0;const vel={x:0,z:0},pv=new T.Vector3();
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!over){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d?1:0)-(keys.a?1:0)+joy.x;pl.yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*1.8*dt;
+    if(sit&&!mv&&Math.hypot(f,s)>.35)stand();if(mv){mv.t=Math.min(1,mv.t+dt/.75);const e=mv.t*mv.t*(3-2*mv.t),v=mv.a.map((p,i)=>p+(mv.b[i]-p)*e);[pl.x,pl.z,pl.yaw,pl.pitch,EH]=v;if(mv.t>=1)mv=null}if(mv||sit)f=s=0;
     const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const sp=keys.shift?3:1.75,sn=Math.sin(pl.yaw),cs=Math.cos(pl.yaw),k=1-Math.exp(-dt*10);vel.x+=((-sn*f+cs*s)*sp-vel.x)*k;vel.z+=((-cs*f-sn*s)*sp-vel.z)*k;
     if(Math.hypot(vel.x,vel.z)>.02){tryMove(vel.x*dt,vel.z*dt);bob+=dt*Math.hypot(vel.x,vel.z)*4.4}
-    setLvl(pl.y>1.6?1:0);eye+=(pl.y-eye)*(1-Math.exp(-dt*9));cam.position.set(pl.x,eye+1.58+(still?0:Math.sin(bob)*.012),pl.z);cam.rotation.set(pl.pitch,pl.yaw,0)}
+    setLvl(pl.y>1.6?1:0);eye+=(pl.y-eye)*(1-Math.exp(-dt*9));cam.position.set(pl.x,eye+EH+(still||sit?0:Math.sin(bob)*.012),pl.z);cam.rotation.set(pl.pitch,pl.yaw,0)}
   else{const cx=X1/2,cz=ZE/2,c=Math.cos(orb.e);const cy=lvl*FL;cam.position.set(cx+Math.sin(orb.a)*c*orb.d,cy+Math.sin(orb.e)*orb.d,cz+Math.cos(orb.a)*c*orb.d);cam.lookAt(cx,cy,cz);cam.updateMatrixWorld();
     for(const[e,p]of TAGS){pv.copy(p).project(cam);e.style.transform=`translate(${(pv.x+1)/2*innerWidth}px,${(1-pv.y)/2*innerHeight}px) translate(-50%,-50%)`}}
   for(const d of doors){const o=over||Math.hypot(pl.x-d.x,pl.z-d.z)<1.35&&Math.abs(pl.y-d.y)<1;d.a+=((o?d.ang:0)-d.a)*(1-Math.exp(-dt*5));layers[d.name].rotation.y=d.a;if(d.fold){const g=layers[d.fold];g.position.set(d.hx+Math.cos(d.a)*d.fw,0,d.hz-Math.sin(d.a)*d.fw);g.rotation.y=-d.a}}
   for(const q of slides){const o=Math.hypot(pl.x-q.x,pl.z-q.z)<1.5&&Math.abs(pl.y-q.y)<1;q.a+=((o?1:0)-q.a)*(1-Math.exp(-dt*4));const k=-q.a*q.w/3;layers[q.id+'A'].position.set(q.dx*k,0,q.dz*k);layers[q.id+'B'].position.set(q.dx*k*2+q.nx*q.a*.1,0,q.dz*k*2+q.nz*q.a*.1)}
   if(!still){for(const f of FANS)layers[f].rotation.y+=dt*1.6}
   {const o=!over&&pl.y<1&&Math.hypot(pl.x-5.56,pl.z-4.55)<1.05;laci+=((o?1:0)-laci)*(1-Math.exp(-dt*3.5));layers.laci.position.z=.6*(1-laci)}
-  mirrorPass();ren.render(scene,cam);watch(dt);drawMap();requestAnimationFrame(frame)}
+  cam.updateMatrixWorld();seatMarks();mirrorPass();ren.render(scene,cam);watch(dt);drawMap();requestAnimationFrame(frame)}
 /* pembakaran cahaya berperingkat supaya telefon tidak tersekat */
 chips();$('msg').textContent='Memasang lampu dan cahaya siang…';
 const total=meshes.reduce((a,m)=>a+m.nv,0);let mi=0,vi=0,done=0;const t0=performance.now();
@@ -753,8 +786,8 @@ function bake(){const e=performance.now()+40;while(mi<meshes.length&&performance
   if(mi<meshes.length)return setTimeout(bake);
   begin()}
 function begin(){if(chosen==='r'){high=false}applyLight();quality(high);window.__info={total,ms:performance.now()-t0,calls:meshes.length,occ:occ.length};requestAnimationFrame(frame);$('load').style.opacity=0;$('load').style.pointerEvents='none';setTimeout(()=>$('load').hidden=true,650);
-  tip(matchMedia('(pointer:coarse)').matches?'Bulatan di kiri untuk berjalan. Seret skrin untuk pandang sekeliling.':'W A S D untuk berjalan. Seret tetikus untuk pandang sekeliling.')}
-window.__t={pl,go,setOver,ground,free,tryMove,ROOMS,orb};
+  tip(matchMedia('(pointer:coarse)').matches?'Bulatan di kiri untuk berjalan. Seret skrin untuk pandang sekeliling. Ketuk ikon kerusi untuk duduk di situ.':'W A S D untuk berjalan. Seret tetikus untuk pandang sekeliling. Klik ikon kerusi untuk duduk di situ.')}
+window.__t={SEATS,sitAt,stand,standSpot,marks,get sit(){return sit},get mv(){return mv},pl,go,setOver,ground,free,tryMove,ROOMS,orb};
 window.__m=meshes;
 /* cahaya.json = hasil kiraan siap (lebih halus dan cepat). Jika tiada atau tak sepadan, kira di peranti. */
 const dec=(b,k)=>{const x=atob(b);let j=0;for(const m of meshes){const a=m[k];for(let i=0;i<a.length;i++){const v=x.charCodeAt(j++)/255;a[i]=v*v*4}}};
